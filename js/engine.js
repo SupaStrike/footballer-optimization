@@ -1,7 +1,8 @@
 /* =====================================================
    engine.js
    The logic: takes a player's details and picks the
-   right advice from data.js. Does not touch the page.
+   right advice from data.js and levels.js. Does not
+   touch the page.
    ===================================================== */
 
 // True only if the object really has this key (stops odd values like "constructor")
@@ -124,21 +125,29 @@ function getFitnessLevel(age, mileText, sprintSec, burpees) {
 }
 
 /* ---------- 5. FIND ONE SESSION (with its level version) ---------- */
-// A session can have a "levels" object in data.js, for example
-// levels: { beginner: { title, focus, exercises }, advanced: { ... } }.
-// If a level version is missing, the normal session is used.
-function pickLevel(session, level) {
-  return (session.levels && has(session.levels, level) && session.levels[level]) || session;
+// Returns the level's exercises from levels.js, or null if there is none
+// (intermediate, recovery, or an unknown position or type).
+function levelExercises(position, type, level) {
+  if (has(SHARED_SESSIONS, type)) return null;
+  if (!has(LEVEL_SESSIONS, position)) return null;
+  const byType = LEVEL_SESSIONS[position][type];
+  if (!byType || !has(byType, level)) return null;
+  return byType[level].exercises;
 }
 
 // Looks up a session by type, e.g. getSession("striker", "speed", "advanced").
-// Recovery is shared by all positions; the others belong to the position.
+// Title and focus always come from data.js. Exercises come from the level
+// version when there is one, otherwise from the normal session.
 // Returns null if nothing matches.
 function getSession(position, type, level) {
-  if (has(SHARED_SESSIONS, type)) return pickLevel(SHARED_SESSIONS[type], level);
-  if (!has(POSITION_DATA, position)) return null;
-  const base = POSITION_DATA[position].sessions[type];
-  return base ? pickLevel(base, level) : null;
+  const base = has(SHARED_SESSIONS, type)
+    ? SHARED_SESSIONS[type]
+    : (has(POSITION_DATA, position) ? POSITION_DATA[position].sessions[type] : null);
+
+  if (!base) return null;
+
+  const exercises = levelExercises(position, type, level) || base.exercises;
+  return { title: base.title, focus: base.focus, exercises: exercises };
 }
 
 /* ---------- 6. BUILD THE FOUR-WEEK PLAN ---------- */
