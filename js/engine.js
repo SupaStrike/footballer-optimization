@@ -123,14 +123,22 @@ function getFitnessLevel(age, mileText, sprintSec, burpees) {
   };
 }
 
-/* ---------- 5. FIND ONE SESSION ---------- */
-// Looks up a session by type, e.g. getSession("striker", "speed").
+/* ---------- 5. FIND ONE SESSION (with its level version) ---------- */
+// A session can have a "levels" object in data.js, for example
+// levels: { beginner: { title, focus, exercises }, advanced: { ... } }.
+// If a level version is missing, the normal session is used.
+function pickLevel(session, level) {
+  return (session.levels && has(session.levels, level) && session.levels[level]) || session;
+}
+
+// Looks up a session by type, e.g. getSession("striker", "speed", "advanced").
 // Recovery is shared by all positions; the others belong to the position.
 // Returns null if nothing matches.
-function getSession(position, type) {
-  if (has(SHARED_SESSIONS, type)) return SHARED_SESSIONS[type];
+function getSession(position, type, level) {
+  if (has(SHARED_SESSIONS, type)) return pickLevel(SHARED_SESSIONS[type], level);
   if (!has(POSITION_DATA, position)) return null;
-  return POSITION_DATA[position].sessions[type] || null;
+  const base = POSITION_DATA[position].sessions[type];
+  return base ? pickLevel(base, level) : null;
 }
 
 /* ---------- 6. BUILD THE FOUR-WEEK PLAN ---------- */
@@ -163,7 +171,7 @@ function buildWeeklyPlan(position, trainingDays, age, level) {
         coreSlot++;
       }
 
-      const session = getSession(position, type);
+      const session = getSession(position, type, levelKey);
       if (!session) return null;
 
       const entry = {

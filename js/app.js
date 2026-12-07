@@ -1,34 +1,59 @@
 /* =====================================================
    app.js
    Connects the page to the engine: reads the forms,
-   shows the results, and switches between the screens.
+   shows the results, saves the player's settings on
+   their device, builds a shareable link (without weight
+   or height), and handles sharing, copying and printing.
    ===================================================== */
 
-const welcomeView = document.getElementById("view-welcome");
-const formView = document.getElementById("view-form");
-const testView = document.getElementById("view-test");
-const resultsView = document.getElementById("view-results");
-const form = document.getElementById("player-form");
-const formError = document.getElementById("form-error");
-const testForm = document.getElementById("test-form");
-const testError = document.getElementById("test-error");
-const summaryBox = document.getElementById("player-summary");
-const startBtn = document.getElementById("start-btn");
-const backBtn = document.getElementById("back-btn");
-const testBackBtn = document.getElementById("test-back-btn");
-const editBtn = document.getElementById("edit-btn");
+function byId(id) {
+  return document.getElementById(id);
+}
 
-// Only the tabs and panels inside the results screen, so Learn is not hidden too
+const welcomeView = byId("view-welcome");
+const formView = byId("view-form");
+const testView = byId("view-test");
+const resultsView = byId("view-results");
+const form = byId("player-form");
+const formError = byId("form-error");
+const testForm = byId("test-form");
+const testError = byId("test-error");
+const summaryBox = byId("player-summary");
+const startBtn = byId("start-btn");
+const backBtn = byId("back-btn");
+const testBackBtn = byId("test-back-btn");
+const editBtn = byId("edit-btn");
+const resumeBtn = byId("resume-btn");
+const shareBtn = byId("share-btn");
+const copyBtn = byId("copy-btn");
+const printBtn = byId("print-btn");
+const shareStatus = byId("share-status");
+const whatsappLink = byId("whatsapp-link");
+const linkNote = byId("link-note");
+
 const tabButtons = document.querySelectorAll("#view-results .tab");
 const tabPanels = document.querySelectorAll("#view-results .tab-panel");
 
-const exercisePanel = document.getElementById("tab-exercise");
-const dietPanel = document.getElementById("tab-diet");
-const hydrationPanel = document.getElementById("tab-hydration");
-const injuryPanel = document.getElementById("tab-injury");
+const exercisePanel = byId("tab-exercise");
+const dietPanel = byId("tab-diet");
+const hydrationPanel = byId("tab-hydration");
+const injuryPanel = byId("tab-injury");
 
-// The plan currently on screen (so the week buttons can redraw it)
+// Settings kept on this device (includes weight and height, never shared)
+const STORAGE_KEY = "footballer-optimization-state";
+
+// The only values that go into a shareable link. No weight, no height, no test results.
+const LINK_KEYS = ["age", "days", "position", "climate", "food", "level"];
+const FORM_KEYS = ["age", "weight", "height", "days", "position", "climate", "food"];
+
+const CLIMATE_ORDER = ["cool", "warm", "hot"];
+const CLIMATE_LABELS = { cool: "Cool", warm: "Warm", hot: "Hot and humid" };
+const FOOD_ORDER = ["everything", "eggs", "vegetarian"];
+const FOOD_LABELS = { everything: "Meat, fish and eggs", eggs: "Vegetarian with eggs", vegetarian: "Vegetarian" };
+
 let currentPlan = null;
+let currentState = null;
+let currentShare = null;
 
 /* ---------- HELPERS ---------- */
 // Creates an element with optional class and text.
@@ -60,9 +85,14 @@ function daysText(count) {
   return count + (count === 1 ? " day" : " days");
 }
 
+// Moves to the next item in a list, wrapping back to the start
+function nextInList(list, current) {
+  const i = list.indexOf(current);
+  return list[(i + 1) % list.length];
+}
+
 /* ---------- SCREENS AND TABS ---------- */
-// Only one of the four main screens is visible at a time.
-// Pass "none" to hide them all (used when the Learn screen opens).
+// Shows one main screen. Pass "none" to hide them all (used when Learn opens).
 function showScreen(name) {
   welcomeView.classList.toggle("hidden", name !== "welcome");
   formView.classList.toggle("hidden", name !== "form");
@@ -70,7 +100,7 @@ function showScreen(name) {
   resultsView.classList.toggle("hidden", name !== "results");
 }
 
-// Shows one tab and hides the others.
+// Shows one tab and hides the others
 function showTab(name) {
   tabButtons.forEach(function (btn) {
     const isActive = btn.dataset.tab === name;
@@ -81,7 +111,6 @@ function showTab(name) {
   tabPanels.forEach(function (panel) {
     const isMatch = panel.id === "tab-" + name;
     panel.classList.toggle("hidden", !isMatch);
-    if (isMatch) panel.scrollTop = 0;
   });
 }
 
@@ -97,16 +126,16 @@ function renderExercisePlan(plan) {
   showWeek(0);
 }
 
-// Draws one week of the plan, with buttons to jump between weeks.
+// Draws one week of the plan, with buttons to jump between weeks
 function showWeek(weekIndex) {
   const plan = currentPlan;
   const week = plan.weeks[weekIndex];
 
   exercisePanel.textContent = "";
 
-  // Level and test results (shown above the week buttons)
   addHeading(exercisePanel, "Your level: " + plan.levelLabel);
   exercisePanel.appendChild(el("p", "plan-intro", plan.levelNote));
+
   if (plan.ratings) {
     const ratingList = el("ul", "plain-list");
     plan.ratings.forEach(function (r) {
@@ -115,7 +144,6 @@ function showWeek(weekIndex) {
     exercisePanel.appendChild(ratingList);
   }
 
-  // Week buttons
   const weekTabs = el("div", "week-tabs");
   plan.weeks.forEach(function (w, i) {
     const btn = el("button", "week-tab", "Week " + w.week);
@@ -128,11 +156,7 @@ function showWeek(weekIndex) {
   });
   exercisePanel.appendChild(weekTabs);
 
-  // Intro for this week
-  exercisePanel.appendChild(el(
-    "h3", "section-heading",
-    "Week " + week.week + ": " + week.name
-  ));
+  exercisePanel.appendChild(el("h3", "section-heading", "Week " + week.week + ": " + week.name));
   exercisePanel.appendChild(el("p", "plan-intro", week.note));
 
   let intro = "This week has " + daysText(plan.daysPerWeek) + ". Rest on the other days.";
@@ -141,7 +165,6 @@ function showWeek(weekIndex) {
   }
   exercisePanel.appendChild(el("p", "plan-intro", intro));
 
-  // The training days
   week.days.forEach(function (day) {
     const block = el("div", "day-block");
     block.appendChild(el("h3", "day-title", day.day + ": " + day.title));
@@ -163,9 +186,7 @@ function showWeek(weekIndex) {
     exercisePanel.appendChild(block);
   });
 
-  // Runs once, after all the days have been added
   addSource(exercisePanel, plan.source);
-
   exercisePanel.scrollTop = 0;
 }
 
@@ -199,10 +220,7 @@ function renderDiet(diet) {
 function renderHydration(h) {
   hydrationPanel.textContent = "";
 
-  hydrationPanel.appendChild(el(
-    "p", "big-amount",
-    "About " + h.amountMl + " ml every " + h.everyMinutes + " minutes"
-  ));
+  hydrationPanel.appendChild(el("p", "big-amount", "About " + h.amountMl + " ml every " + h.everyMinutes + " minutes"));
   hydrationPanel.appendChild(el(
     "p", "amount-detail",
     "while training or playing, based on your weight and climate. Drink more if you are very thirsty."
@@ -241,10 +259,225 @@ function renderInjury(inj) {
   addSource(injuryPanel, inj.source);
 }
 
+/* ---------- SAVING AND READING SETTINGS ---------- */
+function readFormValues() {
+  const values = {};
+  FORM_KEYS.forEach(function (key) {
+    values[key] = byId(key).value;
+  });
+  return values;
+}
+
+// Puts saved values into the form. Empty values are skipped.
+function writeFormValues(values) {
+  FORM_KEYS.forEach(function (key) {
+    if (values[key] !== undefined && values[key] !== null && values[key] !== "") {
+      byId(key).value = values[key];
+    }
+  });
+}
+
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // Storage blocked or full: the tool still works, it just will not remember.
+  }
+}
+
+// Reads only the link settings from the address bar
+function readLinkValues() {
+  const params = new URLSearchParams(window.location.search);
+  const values = {};
+  LINK_KEYS.forEach(function (key) {
+    if (params.has(key)) values[key] = params.get(key);
+  });
+  return values;
+}
+
+// The address without the "?settings" part
+function baseLink() {
+  return window.location.href.split("?")[0];
+}
+
+function buildLinkParams(state) {
+  const params = new URLSearchParams();
+  LINK_KEYS.forEach(function (key) {
+    if (state[key]) params.set(key, state[key]);
+  });
+  return params.toString();
+}
+
+// Saves everything on this device and keeps the address bar in step
+function persist(state) {
+  saveState(state);
+  try {
+    window.history.replaceState(null, "", "?" + buildLinkParams(state));
+  } catch (e) {
+    // Some browsers do not allow this on local files. Not a problem.
+  }
+}
+
+/* ---------- CONTEXT BAR ---------- */
+function updateContextBar(state, plan) {
+  byId("pill-position").textContent = plan.positionLabel;
+  byId("pill-age").textContent = "Age " + Number(state.age);
+  byId("pill-days").textContent = daysText(plan.daysPerWeek) + " a week";
+  byId("pill-level").textContent = plan.levelLabel;
+  byId("pill-climate").textContent = "Climate: " + CLIMATE_LABELS[state.climate];
+  byId("pill-food").textContent = "Food: " + FOOD_LABELS[state.food];
+}
+
+// Rebuilds the parts that depend on climate or food, without a new fitness check
+function refreshAfterChange() {
+  const hydration = buildHydration(currentState.position, currentState.weight, currentState.climate);
+  const diet = buildDiet(currentState.position, currentState.weight, currentState.height, currentState.food);
+  if (hydration) renderHydration(hydration);
+  if (diet) renderDiet(diet);
+  updateContextBar(currentState, currentPlan);
+  byId("climate").value = currentState.climate;
+  byId("food").value = currentState.food;
+  persist(currentState);
+}
+
+byId("pill-climate").addEventListener("click", function () {
+  if (!currentState || !currentPlan) return;
+  currentState.climate = nextInList(CLIMATE_ORDER, currentState.climate);
+  refreshAfterChange();
+});
+
+byId("pill-food").addEventListener("click", function () {
+  if (!currentState || !currentPlan) return;
+  currentState.food = nextInList(FOOD_ORDER, currentState.food);
+  refreshAfterChange();
+});
+
+byId("pill-reset").addEventListener("click", function () {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {
+    // Nothing to clear
+  }
+  try {
+    window.history.replaceState(null, "", baseLink());
+  } catch (e) {
+    // Not allowed on this page, not a problem
+  }
+  form.reset();
+  testForm.reset();
+  currentState = null;
+  currentPlan = null;
+  currentShare = null;
+  shareStatus.textContent = "";
+  linkNote.textContent = "";
+  resumeBtn.classList.add("hidden");
+  showScreen("welcome");
+});
+
+/* ---------- RESULTS ---------- */
+// Builds and shows the whole plan from one set of settings.
+// Returns false if any setting is not valid.
+function showResults(state) {
+  state.climate = state.climate || "warm";
+  state.food = state.food || "everything";
+
+  const plan = buildWeeklyPlan(state.position, state.days, state.age, state.level);
+  const diet = buildDiet(state.position, state.weight, state.height, state.food);
+  const hydration = buildHydration(state.position, state.weight, state.climate);
+  const injury = buildInjury(state.position);
+
+  if (!plan || !diet || !hydration || !injury) return false;
+
+  if (state.ratings) plan.ratings = state.ratings;
+
+  currentState = state;
+  currentPlan = plan;
+
+  summaryBox.textContent =
+    plan.positionLabel + " | Age " + Number(state.age) + " | " +
+    Number(state.weight) + " kg | " + Number(state.height) + " cm";
+
+  renderExercisePlan(plan);
+  renderDiet(diet);
+  renderHydration(hydration);
+  renderInjury(injury);
+  updateContextBar(state, plan);
+  setShareData(state, plan);
+  persist(state);
+
+  showTab("exercise");
+  showScreen("results");
+  return true;
+}
+
+/* ---------- SHARING AND PRINTING ---------- */
+// Only the plan name and the link go out. No weight, height or test results.
+function setShareData(state, plan) {
+  const url = baseLink() + "?" + buildLinkParams(state);
+  const text = "My free " + plan.levelLabel.toLowerCase() + " training plan for " +
+    plan.positionLabel.toLowerCase() + " on Footballer Optimization.";
+
+  currentShare = { url: url, text: text };
+  whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(text + " " + url);
+}
+
+shareBtn.addEventListener("click", function () {
+  if (!currentShare) return;
+
+  if (navigator.share) {
+    navigator.share({
+      title: "Footballer Optimization",
+      text: currentShare.text,
+      url: currentShare.url
+    }).catch(function () {
+      // The person cancelled the share sheet. Nothing to do.
+    });
+    return;
+  }
+
+  copyBtn.click();
+});
+
+copyBtn.addEventListener("click", function () {
+  if (!currentShare) return;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(currentShare.url).then(function () {
+      shareStatus.textContent = "Link copied. It shows your position and settings, but not your weight or height.";
+    }).catch(function () {
+      shareStatus.textContent = "Could not copy automatically. Copy the address from the address bar.";
+    });
+  } else {
+    shareStatus.textContent = "Copy the address from the address bar.";
+  }
+});
+
+printBtn.addEventListener("click", function () {
+  window.print();
+});
+
+// Opens every tab's content on the printed page, then restores the tabs
+window.addEventListener("beforeprint", function () {
+  document.body.classList.add("print-all");
+});
+
+window.addEventListener("afterprint", function () {
+  document.body.classList.remove("print-all");
+});
+
 /* ---------- WELCOME AND BACK BUTTONS ---------- */
 startBtn.addEventListener("click", function () {
   showScreen("form");
-  document.getElementById("age").focus();
+  byId("age").focus();
 });
 
 backBtn.addEventListener("click", function () {
@@ -255,41 +488,34 @@ testBackBtn.addEventListener("click", function () {
   showScreen("form");
 });
 
-/* ---------- WORLD RECORD LIMITS ON THE FITNESS CHECK ---------- */
-// The browser shows these messages straight away, like it does for burpees.
-const mileInput = document.getElementById("mile");
-const sprintInput = document.getElementById("sprint");
-
-mileInput.addEventListener("input", function () {
-  const seconds = parseMileSeconds(mileInput.value);
-  if (mileInput.value === "") {
-    mileInput.setCustomValidity("");
-  } else if (seconds === null) {
-    mileInput.setCustomValidity("Use minutes and seconds, like 8:30.");
-  } else if (seconds < RECORDS.mileSec) {
-    mileInput.setCustomValidity("Nobody can beat the mile world record of 3:42.");
-  } else {
-    mileInput.setCustomValidity("");
+resumeBtn.addEventListener("click", function () {
+  const saved = loadSaved();
+  if (!saved || !saved.weight) {
+    showScreen("form");
+    return;
+  }
+  writeFormValues(saved);
+  if (!showResults(saved)) {
+    showScreen("form");
   }
 });
 
-sprintInput.addEventListener("input", function () {
-  const seconds = Number(sprintInput.value);
-  if (sprintInput.value !== "" && seconds < RECORDS.sprintSec) {
-    sprintInput.setCustomValidity("Nobody can beat the 100 m world record of 9.58 seconds.");
-  } else {
-    sprintInput.setCustomValidity("");
-  }
+editBtn.addEventListener("click", function () {
+  showScreen("form");
 });
-
 
 /* ---------- STEP 1: YOUR DETAILS ---------- */
 // The browser checks the required fields first. If they pass, go to the fitness check.
 form.addEventListener("submit", function (event) {
   event.preventDefault();
   formError.textContent = "";
+
+  const saved = loadSaved() || {};
+  currentState = Object.assign({}, saved, readFormValues());
+  saveState(currentState);
+
   showScreen("test");
-  document.getElementById("mile").focus();
+  byId("mile").focus();
 });
 
 /* ---------- STEP 2: FITNESS CHECK, THEN THE PLAN ---------- */
@@ -297,19 +523,18 @@ testForm.addEventListener("submit", function (event) {
   event.preventDefault();
   testError.textContent = "";
 
-  const age = document.getElementById("age").value;
-  const weight = document.getElementById("weight").value;
-  const height = document.getElementById("height").value;
-  const days = document.getElementById("days").value;
-  const position = document.getElementById("position").value;
-  const climate = document.getElementById("climate").value;
-  const food = document.getElementById("food").value;
+  const state = Object.assign({}, loadSaved() || {}, readFormValues());
+
+  if (!state.weight || !state.height) {
+    testError.textContent = "Please go back and enter your weight and height first.";
+    return;
+  }
 
   const fitness = getFitnessLevel(
-    age,
-    document.getElementById("mile").value,
-    document.getElementById("sprint").value,
-    document.getElementById("burpees").value
+    state.age,
+    byId("mile").value,
+    byId("sprint").value,
+    byId("burpees").value
   );
 
   if (!fitness) {
@@ -317,35 +542,32 @@ testForm.addEventListener("submit", function (event) {
     return;
   }
 
-  const plan = buildWeeklyPlan(position, days, age, fitness.level);
-  const diet = buildDiet(position, weight, height, food);
-  const hydration = buildHydration(position, weight, climate);
-  const injury = buildInjury(position);
+  state.level = fitness.level;
+  state.ratings = fitness.ratings;
 
-  if (!plan || !diet || !hydration || !injury) {
+  if (!showResults(state)) {
     testError.textContent = "Something is not right with your details. Go back and check them.";
-    return;
+  }
+});
+
+/* ---------- ON LOAD: RESTORE SAVED AND SHARED SETTINGS ---------- */
+// Settings on this device fill the whole form. A shared link fills in
+// the settings it carries; the weight and height must be entered again.
+function restoreOnLoad() {
+  const saved = loadSaved();
+  const fromLink = readLinkValues();
+  const hasLink = Object.keys(fromLink).length > 0;
+
+  if (saved) writeFormValues(saved);
+  if (hasLink) writeFormValues(fromLink);
+
+  if (saved && saved.level && saved.weight) {
+    resumeBtn.classList.remove("hidden");
   }
 
-  plan.ratings = fitness.ratings;
+  if (hasLink && (!saved || !saved.weight)) {
+    linkNote.textContent = "Settings from a shared link are filled in. Enter your weight and height to continue.";
+  }
+}
 
-  summaryBox.textContent =
-    plan.positionLabel + " | Age " + Number(age) + " | " +
-    Number(weight) + " kg | " + Number(height) + " cm | " +
-    daysText(plan.daysPerWeek) + " a week | " + plan.levelLabel;
-
-  renderExercisePlan(plan);
-  renderDiet(diet);
-  renderHydration(hydration);
-  renderInjury(injury);
-
-  showTab("exercise");
-  showScreen("results");
-});
-
-/* ---------- EDIT MY DETAILS ---------- */
-// Goes back to the first form with the old values still filled in,
-// so the player can change one thing and generate a new plan.
-editBtn.addEventListener("click", function () {
-  showScreen("form");
-});
+restoreOnLoad();
