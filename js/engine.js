@@ -111,7 +111,7 @@ function getFitnessLevel(age, mileText, sprintSec, burpees) {
 
   const level = total <= 1 ? "beginner" : (total <= 4 ? "intermediate" : "advanced");
 
-  const word = function (p) { return ["beginner", "intermediate", "advanced"][p]; };
+  const word = function (p) { return ["Beginner", "Intermediate", "Advanced"][p]; };
 
   return {
     level: level,
