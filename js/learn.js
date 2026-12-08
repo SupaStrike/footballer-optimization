@@ -550,7 +550,15 @@ function renderPrinciple(item) {
   learnBodyEl.appendChild(block);
 }
 
-// Draws the groups of a section: principles get cards, other items get plain blocks
+// Draws one plain item as a card, the same style as the principles
+function renderCard(title, text) {
+  const card = learnEl("div", "principle");
+  card.appendChild(learnEl("h3", "day-title", title));
+  card.appendChild(learnEl("p", "principle-row", text));
+  learnBodyEl.appendChild(card);
+}
+
+// Draws the groups of a section: principles get their full card, other items get a simple card
 function renderGroups(section) {
   section.groups.forEach(function (group) {
     learnBodyEl.appendChild(learnEl("h4", "part-title", group.heading));
@@ -559,16 +567,13 @@ function renderGroups(section) {
       if (item.summary) {
         renderPrinciple(item);
       } else {
-        const block = learnEl("div", "day-block");
-        block.appendChild(learnEl("h3", "day-title", item.title));
-        block.appendChild(learnEl("p", "day-focus", item.text));
-        learnBodyEl.appendChild(block);
+        renderCard(item.title, item.text);
       }
     });
   });
 }
 
-// Draws the formation cards: diagram, shape, roles, strengths, weaknesses
+// Draws the formation cards in the same green-edged style
 function renderFormations(list) {
   learnBodyEl.appendChild(learnEl(
     "p", "plan-intro",
@@ -576,14 +581,14 @@ function renderFormations(list) {
   ));
 
   list.forEach(function (f) {
-    const card = learnEl("div", "formation-card");
+    const card = learnEl("div", "principle");
     card.appendChild(learnEl("h3", "day-title", f.name));
 
     const pitch = learnEl("div", "pitch");
     pitch.innerHTML = formationSvg(f.name, f.lines);
     card.appendChild(pitch);
 
-    card.appendChild(learnEl("p", "day-focus", f.shape));
+    card.appendChild(learnEl("p", "principle-summary", f.shape));
 
     const roles = learnEl("p", "principle-row");
     roles.appendChild(learnEl("strong", null, "Roles: "));
@@ -605,11 +610,13 @@ function renderFormations(list) {
   });
 }
 
-// Shows the self-check questions at the end of a section
+// Shows the self-check questions as a card at the end of a topic
 function renderCheck(section) {
   if (!section.check || section.check.length === 0) return;
-  learnBodyEl.appendChild(learnEl("h4", "part-title", "Check yourself"));
-  learnList(learnBodyEl, section.check);
+  const card = learnEl("div", "principle");
+  card.appendChild(learnEl("h3", "day-title", "Check yourself"));
+  learnList(card, section.check);
+  learnBodyEl.appendChild(card);
 }
 
 // Shows the topic cards and hides the detail
