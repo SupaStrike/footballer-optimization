@@ -462,8 +462,20 @@ const learnWelcomeEl = document.getElementById("view-welcome");
 const learnScreenEl = document.getElementById("view-learn");
 const learnOpenEl = document.getElementById("learn-btn");
 const learnBackEl = document.getElementById("learn-back-btn");
-const learnTabsEl = document.getElementById("learn-tabs");
+const learnTopicsEl = document.getElementById("learn-topics");
+const learnDetailEl = document.getElementById("learn-detail");
+const learnTopicBackEl = document.getElementById("learn-topic-back");
 const learnBodyEl = document.getElementById("learn-content");
+
+// One-line hook shown on each topic card. Kept here, separate from the content.
+const LEARN_HOOKS = {
+  cycles: "How training is planned in blocks, from the season down to one week.",
+  functional: "What each position actually needs to train, and why.",
+  principles: "The ideas behind every attacking and defending decision.",
+  formations: "The shapes teams play, drawn on a pitch.",
+  tactics: "The detail that separates good teams from average ones.",
+  recovery: "Rest, eating around matches and travelling to heat or altitude."
+};
 
 // Creates an element with optional class and text (textContent, so it is safe)
 function learnEl(tag, className, text) {
@@ -482,21 +494,18 @@ function learnList(parent, items) {
   parent.appendChild(list);
 }
 
-// Draws a pitch diagram for a formation. The SVG is built only from our own
-// numbers and names, never from user input.
+// Draws a pitch diagram for a formation. Built only from our own data.
 function formationSvg(name, lines) {
   const W = 320;
   const H = 210;
   const parts = [];
 
-  // Pitch and markings
   parts.push('<rect x="2" y="2" width="316" height="206" fill="#14532d" stroke="#ffffff" stroke-width="2"/>');
   parts.push('<line x1="160" y1="2" x2="160" y2="208" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>');
   parts.push('<circle cx="160" cy="105" r="26" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>');
   parts.push('<rect x="2" y="55" width="44" height="100" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>');
   parts.push('<rect x="274" y="55" width="44" height="100" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="1.5"/>');
 
-  // Players: goalkeeper first, then each line spread across the width
   const players = [{ x: 24, y: 105, gk: true }];
   const count = lines.length;
   lines.forEach(function (n, i) {
@@ -603,17 +612,19 @@ function renderCheck(section) {
   learnList(learnBodyEl, section.check);
 }
 
-// Shows one section of the theory and highlights its tab
+// Shows the topic cards and hides the detail
+function showTopics() {
+  learnDetailEl.classList.add("hidden");
+  learnTopicsEl.classList.remove("hidden");
+}
+
+// Opens one topic's detail
 function drawLearnSection(id) {
   const section = LEARN_SECTIONS.find(function (s) { return s.id === id; });
   if (!section) return;
 
-  learnTabsEl.querySelectorAll(".week-tab").forEach(function (btn) {
-    btn.classList.toggle("active", btn.dataset.section === id);
-  });
-
   learnBodyEl.textContent = "";
-  learnBodyEl.appendChild(learnEl("h3", "section-heading", section.title));
+  learnBodyEl.appendChild(learnEl("h2", "learn-title", section.title));
   learnBodyEl.appendChild(learnEl("p", "plan-intro", section.intro));
 
   renderGroups(section);
@@ -625,29 +636,34 @@ function drawLearnSection(id) {
   renderCheck(section);
 
   learnBodyEl.appendChild(learnEl("p", "source-line", "Based on: " + section.source));
-  learnBodyEl.scrollTop = 0;
+
+  learnTopicsEl.classList.add("hidden");
+  learnDetailEl.classList.remove("hidden");
+  learnDetailEl.scrollIntoView({ block: "start" });
 }
 
-// Builds one tab button per section
-function buildLearnTabs() {
-  learnTabsEl.textContent = "";
+// Builds one card per topic
+function buildLearnTopics() {
+  learnTopicsEl.textContent = "";
 
-  LEARN_SECTIONS.forEach(function (section) {
-    const btn = learnEl("button", "week-tab", section.label);
+  LEARN_SECTIONS.forEach(function (section, i) {
+    const btn = learnEl("button", "topic-card");
     btn.type = "button";
-    btn.dataset.section = section.id;
+    btn.appendChild(learnEl("span", "topic-num", "0" + (i + 1)));
+    btn.appendChild(learnEl("h3", null, section.label));
+    btn.appendChild(learnEl("p", null, LEARN_HOOKS[section.id] || section.intro));
     btn.addEventListener("click", function () {
       drawLearnSection(section.id);
     });
-    learnTabsEl.appendChild(btn);
+    learnTopicsEl.appendChild(btn);
   });
 }
 
-// Opens the Learn screen on its first section
+// Opens the Learn screen on the topic cards
 function openLearn() {
   learnWelcomeEl.classList.add("hidden");
   learnScreenEl.classList.remove("hidden");
-  drawLearnSection(LEARN_SECTIONS[0].id);
+  showTopics();
 }
 
 // Returns to the welcome screen
@@ -656,6 +672,7 @@ function closeLearn() {
   learnWelcomeEl.classList.remove("hidden");
 }
 
-buildLearnTabs();
+buildLearnTopics();
 learnOpenEl.addEventListener("click", openLearn);
 learnBackEl.addEventListener("click", closeLearn);
+learnTopicBackEl.addEventListener("click", showTopics);

@@ -187,6 +187,10 @@ footer {
   padding: 1.6rem 1.8rem;
 }
 
+.page-head {
+  margin-bottom: 1.2rem;
+}
+
 .screen-title {
   font-size: 1.6rem;
   font-weight: 700;
@@ -369,7 +373,71 @@ footer {
   color: var(--muted);
 }
 
-/* ---------- 7. FORMS ---------- */
+/* ---------- 7. PROGRESS (assessment steps) ---------- */
+.steps-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.sp-step {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sp-step span {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+
+.sp-step.is-current {
+  color: var(--white);
+}
+
+.sp-step.is-current span {
+  background: var(--green);
+  border-color: var(--green);
+  color: #0b0b0b;
+}
+
+.sp-step.is-done {
+  color: var(--green);
+}
+
+.sp-step.is-done span {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--panel);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+}
+
+/* ---------- 8. FORMS ---------- */
 .group {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -471,7 +539,54 @@ input[type="number"]::-webkit-inner-spin-button {
   font-size: 0.88rem;
 }
 
-/* ---------- 8. RESULTS: SUMMARY, CONTEXT BAR, TABS ---------- */
+/* ---------- 9. FITNESS CHECK CARDS ---------- */
+.test-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.test-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.05rem;
+}
+
+.test-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.test-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.test-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.test-good {
+  margin-top: auto;
+  padding-top: 0.4rem;
+  color: var(--green) !important;
+  font-weight: 600;
+}
+
+.benchmark-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+}
+
+/* ---------- 10. RESULTS: SUMMARY, CONTEXT BAR, TABS ---------- */
 .summary {
   font-size: 1.25rem;
   font-weight: 700;
@@ -554,7 +669,7 @@ input[type="number"]::-webkit-inner-spin-button {
   border-color: var(--green);
 }
 
-/* Content panels: they grow with their content, so the page scrolls normally */
+/* Content panels grow with their content, so the page scrolls normally */
 .tab-panel {
   min-height: 260px;
   padding: 1.1rem 1.2rem;
@@ -591,7 +706,7 @@ input[type="number"]::-webkit-inner-spin-button {
   color: var(--muted);
 }
 
-/* ---------- 9. EXERCISE PLAN ---------- */
+/* ---------- 11. EXERCISE PLAN ---------- */
 .week-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -672,7 +787,7 @@ input[type="number"]::-webkit-inner-spin-button {
   padding: 0.2rem 0;
 }
 
-/* ---------- 10. OTHER TABS AND HEADINGS ---------- */
+/* ---------- 12. OTHER TABS AND HEADINGS ---------- */
 .section-heading {
   font-size: 1rem;
   font-weight: 600;
@@ -727,13 +842,68 @@ input[type="number"]::-webkit-inner-spin-button {
   border-top: 1px solid var(--line);
 }
 
-/* ---------- 11. LEARN SCREEN ---------- */
-.learn-tabs {
-  margin-bottom: 0.7rem;
+/* ---------- 13. LEARN SCREEN: TOPIC CARDS AND DETAIL ---------- */
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.topic-card {
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  padding: 1.1rem 1.1rem 1.2rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.topic-card:hover {
+  border-color: var(--green);
+  transform: translateY(-2px);
+}
+
+.topic-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.topic-card h3 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.topic-card p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.learn-topic-back {
+  display: inline-block;
+  margin: 0 0 1rem;
+}
+
+.learn-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.learn-content {
+  font-size: 0.95rem;
 }
 
 .principle {
-  background: var(--card);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-left: 3px solid var(--green);
   border-radius: 12px;
@@ -796,19 +966,21 @@ input[type="number"]::-webkit-inner-spin-button {
   text-decoration: underline;
 }
 
-/* ---------- 12. TABLET ---------- */
+/* ---------- 14. TABLET ---------- */
 @media (max-width: 860px) {
   .feature-grid,
   .steps {
     grid-template-columns: 1fr;
   }
 
-  .grid-3 {
+  .grid-3,
+  .test-cards,
+  .topic-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* ---------- 13. PHONE ---------- */
+/* ---------- 15. PHONE ---------- */
 @media (max-width: 640px) {
   .topbar {
     padding: 0.7rem 0.9rem;
@@ -837,8 +1009,14 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .grid-3,
-  .grid-2 {
+  .grid-2,
+  .test-cards,
+  .topic-grid {
     grid-template-columns: 1fr;
+  }
+
+  .sp-step {
+    font-size: 0.76rem;
   }
 
   .stats {
@@ -868,7 +1046,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 }
 
-/* ---------- 14. PRINT (ink-friendly, all tabs on one page) ---------- */
+/* ---------- 16. PRINT (ink-friendly, all tabs on one page) ---------- */
 @media print {
   body {
     background: #fff;
@@ -882,7 +1060,9 @@ input[type="number"]::-webkit-inner-spin-button {
   .share-status,
   footer,
   .hero-actions,
-  .link-btn {
+  .link-btn,
+  .steps-progress,
+  .progress-track {
     display: none !important;
   }
 
@@ -929,7 +1109,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 }
 
-/* ---------- 15. UTILITY ---------- */
+/* ---------- 17. UTILITY ---------- */
 /* Hides any element with the "hidden" class. Keep this LAST. */
 .hidden {
   display: none !important;

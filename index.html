@@ -93,10 +93,17 @@
 
     </section>
 
-    <!-- SCREEN 2: YOUR DETAILS -->
+    <!-- SCREEN 2: STEP 1 OF 3, YOUR DETAILS -->
     <section id="view-form" class="view hidden">
 
-      <h2 class="screen-title">Your details</h2>
+      <div class="steps-progress" aria-label="Progress: step 1 of 3">
+        <div class="sp-step is-current"><span>1</span>Your details</div>
+        <div class="sp-step"><span>2</span>Fitness check</div>
+        <div class="sp-step"><span>3</span>Your plan</div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width: 33%"></div></div>
+
+      <h2 class="screen-title">Tell us about you</h2>
       <p class="intro-text">Your weight and height stay on this device. They are never put in a link.</p>
       <p id="link-note" class="intro-text link-note"></p>
 
@@ -182,11 +189,40 @@
       <button type="button" id="back-btn" class="link-btn">&larr; Back to start</button>
     </section>
 
-    <!-- SCREEN 3: QUICK FITNESS CHECK -->
+    <!-- SCREEN 3: STEP 2 OF 3, FITNESS CHECK -->
     <section id="view-test" class="view hidden">
+
+      <div class="steps-progress" aria-label="Progress: step 2 of 3">
+        <div class="sp-step is-done"><span>&check;</span>Your details</div>
+        <div class="sp-step is-current"><span>2</span>Fitness check</div>
+        <div class="sp-step"><span>3</span>Your plan</div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width: 66%"></div></div>
 
       <h2 class="screen-title">Quick fitness check</h2>
       <p class="intro-text">These three tests set your starting level. Warm up first, and stop straight away if you feel unwell or dizzy. Do them on a field or a flat, safe space.</p>
+
+      <div class="test-cards">
+        <div class="test-card">
+          <span class="test-num">1</span>
+          <h3>Mile</h3>
+          <p>Run one mile (about 1.6 km) on a track or a measured loop. Time it and enter it as minutes and seconds.</p>
+          <p class="test-good">Strong for ages 15-17: 7:00 or faster</p>
+        </div>
+        <div class="test-card">
+          <span class="test-num">2</span>
+          <h3>100 m sprint</h3>
+          <p>Sprint 100 metres from a standing start, timed with a stopwatch. Enter the time in seconds, to two decimal places.</p>
+          <p class="test-good">Strong for ages 15-17: 13.80 seconds or faster</p>
+        </div>
+        <div class="test-card">
+          <span class="test-num">3</span>
+          <h3>Burpees</h3>
+          <p>Count full burpees (down, push-up, jump up) in 60 seconds. Only count the ones with good form.</p>
+          <p class="test-good">Strong for ages 15-17: 25 or more</p>
+        </div>
+      </div>
+      <p class="benchmark-note">The strong benchmarks are rough guides for each age group, not official standards.</p>
 
       <form id="test-form">
 
@@ -265,13 +301,21 @@
 
     </section>
 
-    <!-- SCREEN 5: LEARN THE THEORY -->
+    <!-- SCREEN 5: LEARN -->
     <section id="view-learn" class="view hidden">
 
-      <h2 class="screen-title">Learn the theory</h2>
+      <div class="page-head">
+        <span class="eyebrow">Learn</span>
+        <h2 class="screen-title">Learn the theory</h2>
+        <p class="intro-text">Six short topics from football coaching and the research behind this site. Pick one to read it.</p>
+      </div>
 
-      <div id="learn-tabs" class="week-tabs learn-tabs"></div>
-      <div id="learn-content" class="tab-panel"></div>
+      <div id="learn-topics" class="topic-grid"></div>
+
+      <div id="learn-detail" class="hidden">
+        <button type="button" id="learn-topic-back" class="link-btn learn-topic-back">&larr; All topics</button>
+        <div id="learn-content" class="learn-content"></div>
+      </div>
 
       <button type="button" id="learn-back-btn" class="link-btn">&larr; Back to start</button>
     </section>
@@ -289,7 +333,6 @@
   <script src="js/app.js"></script>
   <script src="js/learn.js"></script>
 
-  
   <!-- Navigation: calls the screen functions directly, so it works from any screen -->
   <script>
     (function () {

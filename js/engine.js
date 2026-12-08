@@ -10,6 +10,56 @@ function has(obj, key) {
   return Object.prototype.hasOwnProperty.call(obj, key);
 }
 
+/* ---------- 0. INTERMEDIATE STRENGTH WITH SETS AND REPS ---------- */
+// data.js has form cues for strength only. These are the intermediate
+// versions with sets and reps, used in place of the data.js exercises.
+const STRENGTH_REPS = {
+  "full-back": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up and knees in line with your toes." },
+    { name: "Walking lunges", detail: "3 sets of 10 steps each leg. Keep your front knee over your ankle." },
+    { name: "Single-leg calf raises", detail: "3 sets of 12 each leg. Hold a wall for balance and lower slowly." },
+    { name: "Plank", detail: "3 holds of 30 seconds. Keep a straight line from head to heels." }
+  ],
+  "centre-back": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Step-ups", detail: "3 sets of 10 each leg. Use a sturdy step and drive through your heel." },
+    { name: "Glute bridges", detail: "3 sets of 12 reps, squeezing at the top for 2 seconds." },
+    { name: "Plank and side plank", detail: "3 sets of 20 seconds each side, then 20 seconds of plank." },
+    { name: "Soft-landing jumps", detail: "3 sets of 6 jumps, landing softly with bent knees." }
+  ],
+  "midfielder": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Reverse lunges", detail: "3 sets of 10 each leg. Keep your front knee over your ankle." },
+    { name: "Step-ups", detail: "3 sets of 10 each leg. Drive through your heel." },
+    { name: "Dead bug", detail: "3 sets of 8 each side. Move slowly and keep your back flat." }
+  ],
+  "goalkeeper": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Push-ups", detail: "3 sets of 8 reps. Use your knees at first and keep your body in a straight line." },
+    { name: "Plank", detail: "3 holds of 30 seconds. Keep a straight line from head to heels." },
+    { name: "Single-leg balance", detail: "3 holds of 30 seconds each leg." }
+  ],
+  "winger": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Reverse lunges", detail: "3 sets of 10 each leg. Keep your front knee over your ankle." },
+    { name: "Single-leg calf raises", detail: "3 sets of 12 each leg. Hold a wall for balance." },
+    { name: "Glute bridges", detail: "3 sets of 12 reps, squeezing at the top for 2 seconds." }
+  ],
+  "striker": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Step-ups", detail: "3 sets of 10 each leg. Use a sturdy step and drive through your heel." },
+    { name: "Glute bridges", detail: "3 sets of 12 reps, squeezing at the top for 2 seconds." },
+    { name: "Plank and side plank", detail: "3 sets of 20 seconds each side, then 20 seconds of plank." },
+    { name: "Soft-landing jumps", detail: "3 sets of 6 jumps, landing softly with bent knees." }
+  ],
+  "not-sure": [
+    { name: "Squats", detail: "3 sets of 10 slow reps. Keep your chest up." },
+    { name: "Walking lunges", detail: "3 sets of 10 steps each leg. Keep your front knee over your ankle." },
+    { name: "Glute bridges", detail: "3 sets of 12 reps, squeezing at the top for 2 seconds." },
+    { name: "Plank", detail: "3 holds of 30 seconds. Keep a straight line from head to heels." }
+  ]
+};
+
 /* ---------- 1. AGE BAND ---------- */
 // Turns an age like 15 into the key "15-17" used in AGE_BANDS.
 // Returns null if the age is outside 12-20.
@@ -125,10 +175,16 @@ function getFitnessLevel(age, mileText, sprintSec, burpees) {
 }
 
 /* ---------- 5. FIND ONE SESSION (with its level version) ---------- */
-// Returns the level's exercises from levels.js, or null if there is none
-// (intermediate, recovery, or an unknown position or type).
+// Returns the exercises for one session and level, or null to use the normal ones.
+// Intermediate strength uses STRENGTH_REPS, which has the sets and reps.
+// Recovery is shared, so it never has level versions.
 function levelExercises(position, type, level) {
   if (has(SHARED_SESSIONS, type)) return null;
+
+  if (type === "strength" && level === "intermediate" && has(STRENGTH_REPS, position)) {
+    return STRENGTH_REPS[position];
+  }
+
   if (!has(LEVEL_SESSIONS, position)) return null;
   const byType = LEVEL_SESSIONS[position][type];
   if (!byType || !has(byType, level)) return null;
