@@ -540,21 +540,25 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 /* ---------- MILE TIME: MINUTES AND SECONDS ---------- */
+/* The two boxes share the same width and height as a normal input. */
 .mile-split {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
+  width: 100%;
 }
 
 .mile-split input {
   flex: 1 1 0;
   min-width: 0;
+  width: auto;
+  padding: 0.7rem 0.4rem;
   text-align: center;
-  /* same height as the other inputs */
 }
 
 .mile-colon {
-  font-size: 1.1rem;
+  flex: 0 0 auto;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--muted);
 }
