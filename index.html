@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2322c55e'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -230,7 +230,7 @@
           <legend>Your three results</legend>
           <div class="grid-3">
             <div class="field">
-              <label for="mile-min">Mile time (minutes : seconds)</label>
+              <label for="mile-min">Mile (min : sec)</label>
               <div class="mile-split">
                 <input type="number" id="mile-min" inputmode="numeric" min="3" max="20" placeholder="min" aria-label="Mile minutes" required>
                 <span class="mile-colon" aria-hidden="true">:</span>
@@ -240,11 +240,11 @@
             </div>
             </div>
             <div class="field">
-              <label for="sprint">100 m sprint (seconds)</label>
+              <label for="sprint">100 m (sec)</label>
               <input type="number" id="sprint" name="sprint" min="9.58" max="25" step="0.01" placeholder="e.g. 15.20" required>
             </div>
             <div class="field">
-              <label for="burpees">Burpees in 60 seconds</label>
+              <label for="burpees">Burpees in 60 sec</label>
               <input type="number" id="burpees" name="burpees" min="0" max="50" step="1" placeholder="e.g. 14" required>
             </div>
           </div>

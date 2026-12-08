@@ -990,6 +990,66 @@ input[type="number"]::-webkit-inner-spin-button {
   text-decoration: underline;
 }
 
+/* ---------- FITNESS CHECK: THREE FIELDS ON ONE LINE ---------- */
+/* A flex row always keeps the three fields side by side */
+#test-form .grid-3 {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+#test-form .grid-3 > .field {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#test-form label {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+#test-form input {
+  font-size: 0.9rem;
+  padding: 0.6rem 0.5rem;
+}
+
+#test-form .mile-split {
+  gap: 0.25rem;
+  width: 100%;
+}
+
+#test-form .mile-split input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  padding: 0.6rem 0.2rem;
+  font-size: 0.9rem;
+}
+
+#test-form .mile-colon {
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  #test-form .grid-3 {
+    gap: 0.4rem;
+  }
+
+  #test-form input {
+    font-size: 0.82rem;
+    padding: 0.55rem 0.3rem;
+  }
+
+  #test-form label {
+    font-size: 0.7rem;
+  }
+}
+
 /* ---------- 14. TABLET ---------- */
 @media (max-width: 860px) {
   .feature-grid,
