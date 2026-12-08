@@ -1037,16 +1037,32 @@ input[type="number"]::-webkit-inner-spin-button {
 
 @media (max-width: 480px) {
   #test-form .grid-3 {
-    gap: 0.4rem;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0.35rem;
+  }
+
+  #test-form .grid-3 > .field {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   #test-form input {
-    font-size: 0.82rem;
-    padding: 0.55rem 0.3rem;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.25rem;
   }
 
   #test-form label {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
+  }
+
+  #test-form .mile-split {
+    gap: 0.15rem;
+  }
+
+  #test-form .mile-split input {
+    padding: 0.5rem 0.15rem;
+    font-size: 0.8rem;
   }
 }
 
