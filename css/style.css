@@ -539,6 +539,26 @@ input[type="number"]::-webkit-inner-spin-button {
   font-size: 0.88rem;
 }
 
+/* ---------- MILE TIME: MINUTES AND SECONDS ---------- */
+.mile-split {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mile-split input {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  /* same height as the other inputs */
+}
+
+.mile-colon {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
 /* ---------- 9. FITNESS CHECK CARDS ---------- */
 .test-cards {
   display: grid;

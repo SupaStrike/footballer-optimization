@@ -230,8 +230,14 @@
           <legend>Your three results</legend>
           <div class="grid-3">
             <div class="field">
-              <label for="mile">Mile time (minutes:seconds)</label>
-              <input type="text" id="mile" name="mile" placeholder="e.g. 8:30" title="Minutes and seconds, for example 8:30" pattern="[0-9]{1,2}:[0-5][0-9]" required>
+              <label for="mile-min">Mile time (minutes : seconds)</label>
+              <div class="mile-split">
+                <input type="number" id="mile-min" inputmode="numeric" min="3" max="20" placeholder="min" aria-label="Mile minutes" required>
+                <span class="mile-colon" aria-hidden="true">:</span>
+                <input type="number" id="mile-sec" inputmode="numeric" min="0" max="59" placeholder="sec" aria-label="Mile seconds" required>
+              </div>
+              <input type="hidden" id="mile" name="mile">
+            </div>
             </div>
             <div class="field">
               <label for="sprint">100 m sprint (seconds)</label>

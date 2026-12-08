@@ -504,6 +504,35 @@ editBtn.addEventListener("click", function () {
   showScreen("form");
 });
 
+/* ---------- MILE TIME: TWO BOXES INTO ONE VALUE ---------- */
+const mileMin = byId("mile-min");
+const mileSec = byId("mile-sec");
+const mileHidden = byId("mile");
+
+// Joins the two boxes into "m:ss" for the engine, and shows the world record message
+function updateMile() {
+  const m = mileMin.value;
+  const s = mileSec.value;
+
+  mileSec.setCustomValidity("");
+
+  if (m === "" || s === "") {
+    mileHidden.value = "";
+    return;
+  }
+
+  const secs = Number(s);
+  mileHidden.value = m + ":" + (secs < 10 ? "0" : "") + secs;
+
+  const total = Number(m) * 60 + secs;
+  if (total < RECORDS.mileSec) {
+    mileSec.setCustomValidity("Nobody can beat the mile world record of 3:42.");
+  }
+}
+
+mileMin.addEventListener("input", updateMile);
+mileSec.addEventListener("input", updateMile);
+
 /* ---------- STEP 1: YOUR DETAILS ---------- */
 // The browser checks the required fields first. If they pass, go to the fitness check.
 form.addEventListener("submit", function (event) {
@@ -515,7 +544,7 @@ form.addEventListener("submit", function (event) {
   saveState(currentState);
 
   showScreen("test");
-  byId("mile").focus();
+  mileMin.focus();
 });
 
 /* ---------- STEP 2: FITNESS CHECK, THEN THE PLAN ---------- */
