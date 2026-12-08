@@ -986,6 +986,10 @@ input[type="number"]::-webkit-inner-spin-button {
     padding: 0.7rem 0.9rem;
   }
 
+  .welcome {
+    background-position: 30% center;
+  }
+
   .brand {
     font-size: 0.92rem;
   }
